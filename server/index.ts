@@ -17,8 +17,10 @@ app.use(express.json())
 const tradeSchema = z.object({
   coin: z.string().min(1),
   side: z.enum(['buy', 'sell']),
-  size: z.coerce.number().positive(),
+  amount: z.coerce.number().positive(),
+  amountMode: z.enum(['base', 'quote']),
   leverage: z.coerce.number().positive(),
+  marginMode: z.enum(['cross', 'isolated']),
 })
 
 app.get('/api/markets', async (_request, response) => {

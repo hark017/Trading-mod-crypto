@@ -1,12 +1,15 @@
-import type { Candle, Market, OrderBookSnapshot, RecentTrade } from './types.ts'
+import type { Candle, MarginTier, Market, OrderBookSnapshot, RecentTrade } from './types.ts'
 
 const API_URL = 'https://api.hyperliquid.xyz/info'
+const META_CACHE_TTL_MS = 60_000
 
 type UniverseEntry = {
   name: string
   szDecimals: number
   maxLeverage: number
+  marginTableId: number
   isDelisted?: boolean
+  onlyIsolated?: boolean
 }
 
 type AssetCtx = {
@@ -19,6 +22,23 @@ type AssetCtx = {
   openInterest?: string
   funding?: string
 }
+
+type MarginTierConfig = {
+  lowerBound: string
+  maxLeverage: number
+}
+
+type MetaResponse = {
+  universe: UniverseEntry[]
+  marginTables?: Array<[number, { marginTiers: MarginTierConfig[] }]>
+}
+
+type CachedMeta = {
+  fetchedAt: number
+  value: MetaResponse
+}
+
+let cachedMeta: CachedMeta | null = null
 
 const parseNumber = (value: string | number | undefined) => {
   const parsed = typeof value === 'number' ? value : Number(value ?? 0)
@@ -41,12 +61,31 @@ async function hyperliquidInfo<T>(payload: Record<string, unknown>) {
   return (await response.json()) as T
 }
 
-export async function getMarkets(): Promise<Market[]> {
-  const [meta, assetCtxs] = await hyperliquidInfo<
-    [{ universe: UniverseEntry[] }, AssetCtx[]]
-  >({
-    type: 'metaAndAssetCtxs',
+async function getMeta() {
+  if (cachedMeta && Date.now() - cachedMeta.fetchedAt < META_CACHE_TTL_MS) {
+    return cachedMeta.value
+  }
+
+  const meta = await hyperliquidInfo<MetaResponse>({
+    type: 'meta',
   })
+  cachedMeta = {
+    fetchedAt: Date.now(),
+    value: meta,
+  }
+  return meta
+}
+
+export async function getMarkets(): Promise<Market[]> {
+  const [meta, contexts] = await Promise.all([
+    getMeta(),
+    hyperliquidInfo<[{ universe: UniverseEntry[] }, AssetCtx[]]>({
+      type: 'metaAndAssetCtxs',
+    }),
+  ])
+
+  const [, assetCtxs] = contexts
+  const marginTables = new Map(meta.marginTables ?? [])
 
   return meta.universe
     .map((asset, index) => {
@@ -64,6 +103,8 @@ export async function getMarkets(): Promise<Market[]> {
         coin: asset.name,
         szDecimals: asset.szDecimals,
         maxLeverage: asset.maxLeverage,
+        marginTableId: asset.marginTableId,
+        marginTiers: buildMarginTiers(asset, marginTables),
         markPx,
         midPx: parseNumber(ctx.midPx),
         oraclePx: parseNumber(ctx.oraclePx),
@@ -184,6 +225,38 @@ export async function getRecentTrades(coin: string) {
         sz: parseNumber(trade.sz),
       }) satisfies RecentTrade,
   )
+}
+
+function buildMarginTiers(
+  asset: UniverseEntry,
+  marginTables: Map<number, { marginTiers: MarginTierConfig[] }>,
+) {
+  const rawTiers =
+    marginTables.get(asset.marginTableId)?.marginTiers ??
+    [{ lowerBound: '0', maxLeverage: asset.maxLeverage }]
+
+  let previousRate = 0
+  let maintenanceDeduction = 0
+
+  return rawTiers
+    .map((tier, index) => {
+      const lowerBound = parseNumber(tier.lowerBound)
+      const maintenanceMarginRate = 1 / (2 * tier.maxLeverage)
+
+      if (index > 0) {
+        maintenanceDeduction += lowerBound * (maintenanceMarginRate - previousRate)
+      }
+
+      previousRate = maintenanceMarginRate
+
+      return {
+        lowerBound,
+        maxLeverage: tier.maxLeverage,
+        maintenanceMarginRate,
+        maintenanceDeduction,
+      } satisfies MarginTier
+    })
+    .sort((left, right) => left.lowerBound - right.lowerBound)
 }
 
 function getIntervalMillis(interval: string) {

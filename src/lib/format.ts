@@ -36,10 +36,6 @@ export function formatPercent(value: number) {
 }
 
 export function formatAddress(address: string) {
-  if (address === 'demo-trader') {
-    return 'Demo Wallet'
-  }
-
   return `${address.slice(0, 6)}...${address.slice(-4)}`
 }
 

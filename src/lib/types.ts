@@ -1,3 +1,7 @@
+export type MarginMode = 'cross' | 'isolated'
+
+export type AmountMode = 'base' | 'quote'
+
 export type Market = {
   coin: string
   szDecimals: number
@@ -26,37 +30,22 @@ export type Candle = {
   n: number
 }
 
-export type OrderBookSnapshot = {
-  coin: string
-  time: number
-  bids: Array<{ px: number; sz: number; orders: number }>
-  asks: Array<{ px: number; sz: number; orders: number }>
-  spread: number
-  spreadPct: number
-}
-
-export type RecentTrade = {
-  coin: string
-  side: 'B' | 'A'
-  px: number
-  sz: number
-  time: number
-  hash: string
-  tid: number
-}
-
 export type WalletSummary = {
   address: string
   cashBalance: number
   availableBalance: number
   usedMargin: number
+  crossMarginUsed: number
+  isolatedMarginUsed: number
   openPnl: number
+  crossOpenPnl: number
   accountValue: number
   exposure: number
   volume14d: number
   totalFeesPaid: number
   positions: Array<{
     coin: string
+    marginMode: MarginMode
     side: 'Long' | 'Short'
     size: number
     entryPrice: number
@@ -64,6 +53,8 @@ export type WalletSummary = {
     notional: number
     leverage: number
     marginUsed: number
+    maintenanceMargin: number
+    liquidationPrice: number | null
     unrealizedPnl: number
     roePct: number
   }>
@@ -72,6 +63,8 @@ export type WalletSummary = {
     walletAddress: string
     coin: string
     side: 'buy' | 'sell'
+    marginMode: MarginMode
+    eventType: 'trade' | 'liquidation'
     size: number
     price: number
     notional: number

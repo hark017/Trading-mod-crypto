@@ -1,4 +1,4 @@
-import type { Candle, Market, OrderBookSnapshot, RecentTrade, WalletSummary } from './types.ts'
+import type { AmountMode, Candle, MarginMode, Market, WalletSummary } from './types.ts'
 
 async function apiFetch<T>(path: string, init?: RequestInit) {
   const response = await fetch(path, {
@@ -28,16 +28,6 @@ export async function getCandles(coin: string, interval: string, lookback = 180)
   return payload.candles
 }
 
-export async function getOrderBook(coin: string) {
-  const payload = await apiFetch<{ orderBook: OrderBookSnapshot }>(`/api/markets/${coin}/order-book`)
-  return payload.orderBook
-}
-
-export async function getRecentTrades(coin: string) {
-  const payload = await apiFetch<{ trades: RecentTrade[] }>(`/api/markets/${coin}/recent-trades`)
-  return payload.trades
-}
-
 export async function getWallet(address: string) {
   const payload = await apiFetch<{ wallet: WalletSummary }>(`/api/wallets/${address}`)
   return payload.wallet
@@ -45,7 +35,14 @@ export async function getWallet(address: string) {
 
 export async function placeTrade(
   address: string,
-  input: { coin: string; side: 'buy' | 'sell'; size: number; leverage: number },
+  input: {
+    coin: string
+    side: 'buy' | 'sell'
+    amount: number
+    amountMode: AmountMode
+    leverage: number
+    marginMode: MarginMode
+  },
 ) {
   const payload = await apiFetch<{ wallet: WalletSummary }>(`/api/wallets/${address}/trades`, {
     method: 'POST',

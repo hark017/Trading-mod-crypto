@@ -1,7 +1,20 @@
+export type MarginMode = 'cross' | 'isolated'
+
+export type AmountMode = 'base' | 'quote'
+
+export type MarginTier = {
+  lowerBound: number
+  maxLeverage: number
+  maintenanceMarginRate: number
+  maintenanceDeduction: number
+}
+
 export type Market = {
   coin: string
   szDecimals: number
   maxLeverage: number
+  marginTableId: number
+  marginTiers: MarginTier[]
   markPx: number
   midPx: number
   oraclePx: number
@@ -51,20 +64,13 @@ export type RecentTrade = {
   tid: number
 }
 
-export type PositionRecord = {
-  walletAddress: string
-  coin: string
-  size: number
-  entryPrice: number
-  marginUsed: number
-  updatedAt: number
-}
-
 export type FillRecord = {
   id: string
   walletAddress: string
   coin: string
   side: 'buy' | 'sell'
+  marginMode: MarginMode
+  eventType: 'trade' | 'liquidation'
   size: number
   price: number
   notional: number
@@ -74,28 +80,36 @@ export type FillRecord = {
   createdAt: number
 }
 
+export type PositionSummary = {
+  coin: string
+  marginMode: MarginMode
+  side: 'Long' | 'Short'
+  size: number
+  entryPrice: number
+  markPrice: number
+  notional: number
+  leverage: number
+  marginUsed: number
+  maintenanceMargin: number
+  liquidationPrice: number | null
+  unrealizedPnl: number
+  roePct: number
+}
+
 export type WalletSummary = {
   address: string
   cashBalance: number
   availableBalance: number
   usedMargin: number
+  crossMarginUsed: number
+  isolatedMarginUsed: number
   openPnl: number
+  crossOpenPnl: number
   accountValue: number
   exposure: number
   volume14d: number
   totalFeesPaid: number
-  positions: Array<{
-    coin: string
-    side: 'Long' | 'Short'
-    size: number
-    entryPrice: number
-    markPrice: number
-    notional: number
-    leverage: number
-    marginUsed: number
-    unrealizedPnl: number
-    roePct: number
-  }>
+  positions: PositionSummary[]
   fills: FillRecord[]
   equityHistory: Array<{
     time: number
