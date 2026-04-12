@@ -4,8 +4,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
-import { getCandles, getMarkets, getOrderBook, getRecentTrades } from './hyperliquid.ts'
-import { executePaperTrade, getWalletSummary, resetWallet } from './paperTrading.ts'
+import { getCandles, getMarkets, getOrderBook, getRecentTrades } from './services/hyperliquid.ts'
+import { executePaperTrade, getWalletSummary, resetWallet } from './services/paperTrading.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -102,7 +102,9 @@ app.post('/api/wallets/:address/reset', async (request, response) => {
 })
 
 if (process.env.NODE_ENV === 'production') {
-  const clientDir = path.resolve(__dirname, '../dist/client')
+  const clientDir = process.env.CLIENT_DIST_DIR
+    ? path.resolve(process.env.CLIENT_DIST_DIR)
+    : path.resolve(__dirname, '../../../dist/client')
 
   app.use(express.static(clientDir))
   app.use((_request, response) => {

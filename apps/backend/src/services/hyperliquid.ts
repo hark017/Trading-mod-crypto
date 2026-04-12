@@ -1,4 +1,4 @@
-import type { Candle, MarginTier, Market, OrderBookSnapshot, RecentTrade } from './types.ts'
+import type { Candle, MarginTier, Market, OrderBookSnapshot, RecentTrade } from '../types.ts'
 
 const API_URL = 'https://api.hyperliquid.xyz/info'
 const META_CACHE_TTL_MS = 60_000

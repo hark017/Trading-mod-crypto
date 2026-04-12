@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
-import { db } from './db.ts'
+import { db } from '../db.ts'
 import { getMarketByCoin, getMarkets } from './hyperliquid.ts'
-import type { AmountMode, FillRecord, MarginMode, Market, WalletSummary } from './types.ts'
+import type { AmountMode, FillRecord, MarginMode, Market, WalletSummary } from '../types.ts'
 
 const STARTING_BALANCE = 10_000
 const TAKER_FEE_RATE = 0.000432

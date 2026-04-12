@@ -1,238 +1,160 @@
 # Paperliquid
 
-Paperliquid is a local-first crypto paper trading app inspired by the Hyperliquid trading experience.
+Paperliquid is a local-first crypto paper trading app inspired by the Hyperliquid experience.
 
-It uses real public market data from Hyperliquid for prices and charts, while keeping all paper-trading balances, positions, fills, and account history only on the user's own computer.
+This repository is now organized as a small monorepo so the frontend and backend can be developed, built, and deployed independently while still working together locally out of the box.
 
-## What This Project Does
+## Monorepo Structure
 
-- Lets users connect an injected wallet from the browser
-- Tracks paper-trading progress wallet-wise
-- Supports perp-style practice trading
-- Uses live market data for charting
-- Supports cross margin and isolated margin
-- Calculates PNL, margin usage, and liquidation price locally
-- Stores all trading state in a local SQLite database
+```text
+crypto-trading-mod/
+├── apps/
+│   ├── frontend/
+│   │   ├── public/
+│   │   ├── src/
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── tsconfig.app.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.node.json
+│   │   └── vite.config.ts
+│   └── backend/
+│       ├── src/
+│       │   ├── config/
+│       │   ├── controllers/
+│       │   ├── middleware/
+│       │   ├── routes/
+│       │   ├── services/
+│       │   ├── db.ts
+│       │   ├── server.ts
+│       │   └── types.ts
+│       ├── package.json
+│       └── tsconfig.json
+├── packages/
+│   └── shared/
+├── data/
+├── dist/
+├── package.json
+└── tsconfig.json
+```
 
-## Important Data Behavior
+## Local-Only Data Model
 
-This app is designed so trading data is local only.
+Trading data remains local only.
 
-- Trade history is stored in the local `data/` folder
-- The SQLite database is not tracked by git
-- The `data/` folder is ignored by `.gitignore`
-- If a user deletes the project folder from their computer, the local trading data is deleted too
+- The SQLite database is stored in the repo-root `data/` directory by default
+- The `data/` folder is ignored by git
+- Deleting the project folder deletes the local paper-trading data
+- The backend also supports `PAPER_DATA_DIR` if you ever want to override the storage path in production
 
-Current local database files are created like this:
+Default local files:
 
 - `data/paper-trading.db`
 - `data/paper-trading.db-wal`
 - `data/paper-trading.db-shm`
 
-These files stay on the local machine and are not part of the GitHub repository.
+## Workspace Commands
 
-## Tech Stack
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- React Router
-- TanStack Query
-- Lightweight Charts
-
-### Backend
-
-- Node.js
-- Express
-- Zod
-
-### Local Storage
-
-- SQLite via `better-sqlite3`
-
-### Market Data
-
-- Hyperliquid public API
-- Hyperliquid public WebSocket
-
-## Project Structure
-
-```text
-server/
-  db.ts
-  hyperliquid.ts
-  index.ts
-  paperTrading.ts
-  types.ts
-
-src/
-  components/
-  hooks/
-  lib/
-  pages/
-  App.tsx
-  main.tsx
-```
-
-## How To Run The Project
-
-### 1. Install dependencies
+Install dependencies from the repo root:
 
 ```bash
 npm install
 ```
 
-### 2. Start development mode
+Start both apps locally:
 
 ```bash
 npm run dev
 ```
 
-This starts:
-
-- the frontend Vite app
-- the backend API server
-
-### 3. Open the app
-
-Open the local URL shown by Vite in the terminal.
-
-Usually it will be:
-
-```text
-http://localhost:5173
-```
-
-## How To Use The App
-
-### Connect wallet
-
-1. Open the app
-2. Click `Connect Wallet`
-3. Approve the connection in your wallet
-4. After connecting, the button shows the short wallet address
-5. Click the address button to:
-   - copy address
-   - disconnect
-
-### Trade
-
-1. Go to the `Trade` page
-2. Pick an asset from the dropdown
-3. Choose:
-   - `Cross` or `Isolated`
-   - `Buy / Long` or `Sell / Short`
-   - amount input mode:
-     - `USDC`
-     - base asset like `BTC`
-   - leverage
-4. Submit the trade
-5. The open position appears in the positions table below
-
-### Portfolio
-
-1. Go to the `Portfolio` page
-2. View:
-   - account value
-   - open PNL
-   - 14 day volume
-   - fees paid
-   - equity curve
-   - trade history
-
-### Reset account
-
-Use the reset button to clear the local paper account state for the connected wallet and start again from the default paper balance.
-
-## Available Scripts
-
-### Development
+Run the frontend only:
 
 ```bash
-npm run dev
+npm run dev:frontend
 ```
 
-### Type check
+Run the backend only:
 
 ```bash
-npm run check
+npm run dev:backend
 ```
 
-### Lint
-
-```bash
-npm run lint
-```
-
-### Production build
+Build both apps:
 
 ```bash
 npm run build
 ```
 
-### Preview production mode
+Type-check both apps:
+
+```bash
+npm run check
+```
+
+Lint the monorepo:
+
+```bash
+npm run lint
+```
+
+Preview production mode locally:
 
 ```bash
 npm run preview
 ```
 
-## Architecture Summary
+## Environment Variables
 
 ### Frontend
 
-The frontend:
+Create `apps/frontend/.env.local` if needed:
 
-- renders the trade and portfolio pages
-- connects to the wallet
-- fetches market and account data from the backend
-- listens to live market updates
+```bash
+VITE_API_URL=
+VITE_DEV_API_PROXY_TARGET=http://localhost:8787
+```
 
-Main files:
-
-- `src/App.tsx`
-- `src/pages/TradePage.tsx`
-- `src/pages/PortfolioPage.tsx`
-- `src/components/TradePanel.tsx`
+- Leave `VITE_API_URL` empty for local dev and the Vite proxy will route `/api` to the backend
+- Set `VITE_API_URL=https://your-backend-host.com` when deploying the frontend separately
 
 ### Backend
 
-The backend:
+Create `apps/backend/.env.local` or set platform env vars:
 
-- exposes API routes
-- fetches market data from Hyperliquid
-- runs the paper-trading engine
-- reads and writes local SQLite state
+```bash
+PORT=8787
+PAPER_DATA_DIR=./data
+CLIENT_DIST_DIR=./dist/client
+```
 
-Main files:
+- `PORT` controls the Express server port
+- `PAPER_DATA_DIR` overrides where local paper-trading data is stored
+- `CLIENT_DIST_DIR` overrides the static client directory used by `npm run preview`
 
-- `server/index.ts`
-- `server/hyperliquid.ts`
-- `server/paperTrading.ts`
-- `server/db.ts`
+## Deployment Split
+
+### Frontend
+
+- Static hosting on Netlify or Vercel
+- Build from `apps/frontend`
+- Set `VITE_API_URL` to the deployed backend URL
+
+### Backend
+
+- Deploy as a normal Node server on Render, Railway, Fly.io, or AWS
+- Start from `apps/backend`
+- Set `PORT` from the platform
+- Optionally set `PAPER_DATA_DIR` if you want a custom writable storage path
 
 ### Database
 
-The app stores local state in SQLite.
-
-It keeps:
-
-- wallet balances
-- positions
-- fills
-- equity snapshots
-
-## Notes
-
-- This is a paper trading app, not a live trading app
-- Market data is real, but order execution is simulated locally
-- Wallet connection is used for identity and local account separation, not for on-chain trading
+- This project currently stores paper-trading state in local SQLite for local-first usage
+- If you later move real shared persistence to Supabase, `packages/shared/` is ready for extracted shared contracts/types
 
 ## Useful Links
 
-- Hyperliquid docs: [https://hyperliquid.gitbook.io/hyperliquid-docs](https://hyperliquid.gitbook.io/hyperliquid-docs)
-- Hyperliquid API info endpoint: [https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint)
-- Hyperliquid WebSocket subscriptions: [https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions)
-- Hyperliquid margining: [https://hyperliquid.gitbook.io/hyperliquid-docs/trading/margining](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/margining)
-- Hyperliquid liquidations: [https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations)
+- [Hyperliquid Docs](https://hyperliquid.gitbook.io/hyperliquid-docs)
+- [Hyperliquid Info Endpoint](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint)
+- [Hyperliquid WebSocket Subscriptions](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions)
+- [Hyperliquid Margining](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/margining)
+- [Hyperliquid Liquidations](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations)
