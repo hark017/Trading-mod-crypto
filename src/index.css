@@ -550,8 +550,273 @@ a {
 }
 
 .equity-curve svg {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+.portfolio-hero-hl {
+  align-items: flex-start;
+}
+
+.portfolio-title-block {
+  display: grid;
+  gap: 8px;
+}
+
+.portfolio-title-block h1 {
+  font-size: clamp(2.2rem, 4vw, 3.35rem);
+  line-height: 1;
+}
+
+.portfolio-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  align-items: center;
+}
+
+.portfolio-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.portfolio-action-pill,
+.portfolio-panel-trigger,
+.portfolio-range-trigger,
+.portfolio-filter-button {
+  border: 1px solid rgba(86, 220, 201, 0.35);
+  border-radius: 12px;
+  background: rgba(6, 24, 21, 0.92);
+  color: #83e8d9;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+
+.portfolio-reset-button {
+  border-radius: 12px;
+  padding-inline: 18px;
+}
+
+.portfolio-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(280px, 0.8fr) minmax(440px, 1.35fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.portfolio-side-stack {
+  display: grid;
+  gap: 10px;
+  align-self: start;
+}
+
+.portfolio-summary-card {
+  min-height: 0;
+  height: 188px;
+  border-radius: 18px;
+  background: rgba(12, 26, 24, 0.96);
+}
+
+.portfolio-summary-card strong {
+  font-size: 1.1rem;
+}
+
+.portfolio-summary-card small {
+  color: var(--text-soft);
+  font-size: 0.84rem;
+}
+
+.portfolio-stats-panel,
+.portfolio-chart-panel,
+.portfolio-ledger-panel {
+  background: rgba(12, 26, 24, 0.96);
+  border: 1px solid rgba(115, 161, 153, 0.09);
+}
+
+.portfolio-stats-panel,
+.portfolio-chart-panel {
+  padding: 0;
+  overflow: hidden;
+  align-self: start;
+}
+
+.portfolio-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+
+.portfolio-metrics-grid {
+  display: grid;
+  gap: 0;
+  padding: 10px 0 8px;
+}
+
+.portfolio-stats-panel .metric-row {
+  border-radius: 0;
+  padding: 9px 16px;
+  background: transparent;
+}
+
+.portfolio-stats-panel .metric-row strong {
+  font-size: 0.95rem;
+}
+
+.portfolio-chart-head {
+  padding-bottom: 8px;
+}
+
+.portfolio-chart-tabs {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  border-bottom: 1px solid rgba(115, 161, 153, 0.1);
+}
+
+.portfolio-chart-tabs button {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  padding: 0 0 12px;
+  font-weight: 600;
+}
+
+.portfolio-chart-tabs button.is-active {
+  color: var(--text);
+}
+
+.portfolio-chart-tabs button.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #63ead4;
+}
+
+.portfolio-chart-panel .equity-curve {
+  position: relative;
+  height: 320px;
+  min-height: 320px;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 24, 22, 0.7), rgba(8, 18, 16, 0.95)),
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(20% - 1px),
+      rgba(115, 161, 153, 0.06) calc(20% - 1px),
+      rgba(115, 161, 153, 0.06) 20%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(25% - 1px),
+      rgba(115, 161, 153, 0.05) calc(25% - 1px),
+      rgba(115, 161, 153, 0.05) 25%
+    );
+}
+
+.portfolio-chart-overlay {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.portfolio-chart-overlay strong {
+  font-size: 1.2rem;
+}
+
+.portfolio-ledger-panel {
+  padding: 0;
+}
+
+.portfolio-table-shell {
+  display: grid;
+}
+
+.portfolio-table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(115, 161, 153, 0.09);
+}
+
+.portfolio-table-tabs {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+}
+
+.portfolio-table-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  padding: 14px 0 11px;
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+
+.portfolio-table-tabs button.is-active {
+  color: var(--text);
+  border-bottom: 2px solid #63ead4;
+}
+
+.portfolio-table-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portfolio-local-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+}
+
+.portfolio-local-toggle input {
+  accent-color: #63ead4;
+}
+
+.portfolio-ledger-panel .data-table {
+  padding: 0 14px 14px;
+}
+
+.portfolio-ledger-panel .table-head,
+.portfolio-ledger-panel .table-row {
+  padding: 12px 8px;
+  font-size: 0.92rem;
+}
+
+.balance-table-head {
+  grid-template-columns: 1.1fr repeat(5, minmax(0, 1fr));
+}
+
+.positions-table-head {
+  grid-template-columns: 0.85fr 0.85fr 0.8fr 0.85fr 1fr 1fr 1fr 1.15fr 1fr 1fr;
+}
+
+.history-table-head {
+  grid-template-columns: 1.35fr 0.8fr 0.8fr 0.85fr 0.85fr 0.95fr 0.8fr 1fr;
+}
+
+.portfolio-ledger-panel .table-empty {
+  padding: 20px 8px;
 }
 
 .tone-positive {
@@ -569,12 +834,19 @@ a {
 
 @media (max-width: 1200px) {
   .trade-layout,
-  .portfolio-content-grid,
   .trade-page-header,
   .portfolio-hero,
   .panel-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .portfolio-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portfolio-action-row {
+    justify-content: flex-start;
   }
 
   .live-positions-head {
@@ -600,9 +872,21 @@ a {
     height: 360px;
   }
 
+  .portfolio-table-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 10px;
+  }
+
   .positions-table-head,
   .history-table-head,
+  .balance-table-head,
   .live-positions-head {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portfolio-chart-panel .equity-curve {
+    height: 240px;
+    min-height: 240px;
   }
 }
